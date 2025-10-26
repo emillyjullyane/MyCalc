@@ -23,23 +23,64 @@ clearbtn.addEventListener("click", () => {
 
 // Função anexada a todos os botões
 buttons.forEach((btn) => {
-
-
     btn.addEventListener("click", () => {
-        // Se o botão clicado não é o botão de apagar
-        if (!btn.id.match('erase')) {
-            // Mostrar o valor do botão pressionado
-            realTimeScreenValue.push(btn.value)
-            currentInput.innerHTML = realTimeScreenValue.join('');
+        function calculoExpr(expr){
+            try{
+                expr = expr.replace(/x/g, "*");
+                // para nao aparecer a mensagem de erro quando o ultimo dígito for uma expressão
+                if (/[+\-*/%]$/.test(expr)) return '';
+                if(/[^0-9+\-*/%.]/.test(expr)) return "Error";
 
-            // Executar e mostrar a resposta em tempo real
-            if (btn.classList.contains('num_btn')) {
+                const f = new Function("return " + expr);
+                let resultado = f();
 
-                answerScreen.innerHTML = eval(realTimeScreenValue.join(''));
+                if(isNaN(resultado)) return "Error";
+                return resultado;
 
+            }catch{
+                return "Erro";
             }
+        }
+        
 
+        function attTela(valor) {
+            if (valor === "Erro") {
+                answerScreen.style.color = "red";
+            } else {
+                answerScreen.style.color = "white";
+            }
+            answerScreen.innerHTML = valor;
         }
 
-    })
-})
+
+        // Se o botão clicado não é o botão de apagar
+        if(btn.id === 'erase'){
+            realTimeScreenValue.pop();
+            currentInput.innerHTML = realTimeScreenValue.join('');
+            attTela(calculoExpr(realTimeScreenValue.join('')));
+            return;
+        }
+        
+        // Limpar tudo
+        if(btn.id === 'clear'){
+            realTimeScreenValue = [];
+            currentInput.innerHTML = '';
+            answerScreen.innerHTML = 0;
+            answerScreen.style.color = "rgba(150, 150, 150, 0.87)";
+        }
+
+        // Botão "="
+        if(btn.id === 'evaluate'){
+            currentInput.className = 'answerScreen';
+            answerScreen.className = 'currentInput';
+            attTela(calculoExpr(realTimeScreenValue.join('')));
+        }
+
+        if (btn.id !== 'evaluate' && btn.id!=='clear' && btn.id !== 'erase'){
+            realTimeScreenValue.push(btn.value);
+            currentInput.innerHTML = realTimeScreenValue.join('');
+            attTela(calculoExpr(realTimeScreenValue.join('')))
+        }
+
+    });
+});
